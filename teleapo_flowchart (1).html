@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>比較ビズ テレアポ 返答フローチャート</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f7cff;
+    --accent2: #ff6b6b;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8eaf6;
+    --text-muted: #7b82a8;
+    --text-dim: #4a5070;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    padding: 32px 24px 60px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .header-label {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  .header h1 {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+  .header h1 span {
+    color: var(--accent);
+  }
+  .header p {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* SCRIPT CARD */
+  .script-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 36px;
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .script-card .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .script-card .text {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text);
+  }
+  .script-card .text strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 860px;
+    margin: 0 auto 16px;
+  }
+  .section-title .num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .section-title h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* FLOW GRID */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+    max-width: 860px;
+    margin: 0 auto 44px;
+  }
+
+  /* FLOW CARD */
+  .flow-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .flow-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--card-accent, var(--accent));
+  }
+
+  .flow-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .flow-card-header .tag {
+    flex-shrink: 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+    margin-top: 2px;
+  }
+  .flow-card-header .trigger {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  .flow-card-body {
+    padding: 16px 18px;
+  }
+  .flow-card-body .reply-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .flow-card-body .reply {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text);
+    border-left: 2px solid var(--card-accent, var(--accent));
+    padding-left: 12px;
+  }
+  .flow-card-body .reply strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .flow-card-footer {
+    padding: 10px 18px 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .flow-card-footer::before {
+    content: '💡 ';
+  }
+
+  /* COLOR VARIANTS */
+  .card-blue  { --card-accent: #4f7cff; }
+  .card-red   { --card-accent: #ff6b6b; }
+  .card-green { --card-accent: #43e97b; }
+  .card-amber { --card-accent: #f7971e; }
+  .card-purple{ --card-accent: #c084fc; }
+
+  .tag-blue   { background: rgba(79,124,255,0.15); color: #4f7cff; }
+  .tag-red    { background: rgba(255,107,107,0.15); color: #ff6b6b; }
+  .tag-green  { background: rgba(67,233,123,0.15); color: #43e97b; }
+  .tag-amber  { background: rgba(247,151,30,0.15); color: #f7971e; }
+  .tag-purple { background: rgba(192,132,252,0.15); color: #c084fc; }
+
+  /* RULE CARD */
+  .rules {
+    max-width: 860px;
+    margin: 0 auto 44px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .rule-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .rule-item .icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .rule-item .rule-text {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+  }
+  .rule-item .rule-text strong {
+    display: block;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+    font-size: 13px;
+  }
+
+  /* NEVER SAY */
+  .never-grid {
+    max-width: 860px;
+    margin: 0 auto 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 600px) {
+    .never-grid { grid-template-columns: 1fr; }
+    .flow-grid { grid-template-columns: 1fr; }
+  }
+  .never-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+  .never-card .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .never-card.bad  { border-top: 3px solid var(--accent2); }
+  .never-card.good { border-top: 3px solid var(--accent3); }
+  .never-card.bad .label  { color: var(--accent2); }
+  .never-card.good .label { color: var(--accent3); }
+  .never-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .never-card ul li {
+    font-size: 13px;
+    line-height: 1.6;
+    padding-left: 16px;
+    position: relative;
+    color: var(--text);
+  }
+  .never-card.bad  ul li::before { content: '✗'; position: absolute; left: 0; color: var(--accent2); font-size: 12px; }
+  .never-card.good ul li::before { content: '✓'; position: absolute; left: 0; color: var(--accent3); font-size: 12px; }
+
+  /* CLOSING FLOW */
+  .closing-flow {
+    max-width: 860px;
+    margin: 0 auto 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .closing-step {
+    display: flex;
+    gap: 0;
+    position: relative;
+  }
+  .closing-step-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 48px;
+    flex-shrink: 0;
+  }
+  .closing-step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+  .closing-step-line {
+    flex: 1;
+    width: 2px;
+    background: var(--border);
+    margin: 4px 0;
+    min-height: 20px;
+  }
+  .closing-step:last-child .closing-step-line { display: none; }
+
+  .closing-step-body {
+    flex: 1;
+    padding: 0 0 28px 16px;
+  }
+  .closing-step-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    margin-top: 6px;
+    letter-spacing: 0.03em;
+  }
+  .closing-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text);
+  }
+  .closing-box strong { color: #fff; font-weight: 700; }
+  .closing-box .note {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .closing-box .note::before { content: '📌 '; }
+
+  .closing-branch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  @media (max-width: 600px) {
+    .closing-branch { grid-template-columns: 1fr; }
+  }
+  .branch-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+  .branch-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .branch-card.yes .branch-label { color: #43e97b; }
+  .branch-card.no  .branch-label { color: #ff6b6b; }
+  .branch-card p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+  .branch-card strong { color: #fff; }
+
+  .num-blue   { background: rgba(79,124,255,0.2);  color: #4f7cff; }
+  .num-green  { background: rgba(67,233,123,0.2);  color: #43e97b; }
+  .num-amber  { background: rgba(247,151,30,0.2);  color: #f7971e; }
+  .num-purple { background: rgba(192,132,252,0.2); color: #c084fc; }
+  .num-teal   { background: rgba(45,212,191,0.2);  color: #2dd4bf; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 20px;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-label">比較ビズ テレアポ</div>
+  <h1>返答別<span> フローチャート</span></h1>
+  <p>相手の言葉に合わせて該当カードのセリフをそのまま読んでください</p>
+</div>
+
+<!-- 基本トーク -->
+<div class="section-title"><span class="num">01</span><h2>基本トーク（冒頭〜アポ打診）</h2></div>
+<div class="script-card">
+  <div class="label">OPENING SCRIPT</div>
+  <div class="text">
+    お世話になります。株式会社ワンズマインドの<strong>○○</strong>と申します。<br>
+    この度、<strong>〇〇業務のご相談</strong>でご連絡いたしました。<br>
+    本日、<strong>〇〇様はいらっしゃいますでしょうか。</strong><br>
+    <span style="color:var(--text-muted); font-size:13px;">or「お分かりになられる方はいらっしゃいますか？」</span><br><br>
+    ─ 担当者につながったら ─<br><br>
+    弊社は「<strong>比較ビズ</strong>」という、〇〇業務の依頼企業様と受注企業様をつなぐ<strong>日本最大級のマッチングサイト</strong>を運営しております。<br>
+    弊社のサービスで〇〇業務の<strong>依頼企業様をご案内できる</strong>のですが、今、新規のお仕事はお受けになれそうですか？<br><br>
+    「はい」→ ありがとうございます。どんな依頼企業様がいるかも含め、<strong>30分程度オンラインでご説明</strong>できればと思うのですが、今週か来週でお時間いただけますか？
+  </div>
+</div>
+
+<!-- 断り返し -->
+<div class="section-title"><span class="num">02</span><h2>断り別 切り返しパターン</h2></div>
+<div class="flow-grid">
+
+  <div class="flow-card card-blue">
+    <div class="flow-card-header">
+      <span class="tag tag-blue">パターン A</span>
+      <div class="trigger">「今は必要ない」<br>「間に合っています」</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        そうなんですね。<br>
+        案件の種類を見てから判断される会社様も多いので、<strong>情報だけ30分聞いていただく</strong>ことはできますか？
+      </div>
+    </div>
+    <div class="flow-card-footer">それでも断られたら「承知しました。またタイミングが合えばよろしくお願いします」で締める</div>
+  </div>
+
+  <div class="flow-card card-amber">
+    <div class="flow-card-header">
+      <span class="tag tag-amber">パターン B</span>
+      <div class="trigger">「他社をすでに使っている」<br>「登録済みです」</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        ありがとうございます。<br>
+        弊社は案件の<strong>ジャンルや発注企業の質が他社と異なる</strong>部分もあります。比較のつもりで一度案件だけご覧いただけませんか？
+      </div>
+    </div>
+    <div class="flow-card-footer">既存サービスを否定せず「追加」として提案するのがポイント</div>
+  </div>
+
+  <div class="flow-card card-red">
+    <div class="flow-card-header">
+      <span class="tag tag-red">パターン C</span>
+      <div class="trigger">「忙しい」「今はタイミングじゃない」</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        承知しました。<br>
+        では<strong>来月以降でも構いません</strong>ので、先にお日にちだけ押さえさせていただくことはできますか？
+      </div>
+    </div>
+    <div class="flow-card-footer">日程が取れなければ「改めてご連絡しますね」と次回架電につなげる</div>
+  </div>
+
+  <div class="flow-card card-green">
+    <div class="flow-card-header">
+      <span class="tag tag-green">パターン D</span>
+      <div class="trigger">「どんなサービスですか？」<br>「どんな案件ですか？」</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        〇〇業務を発注したい企業様が弊社サイトで依頼を出すと、<strong>御社にメールで案件が届く</strong>仕組みです。詳しくは30分のオンラインでご説明できますが、いかがでしょうか？
+      </div>
+    </div>
+    <div class="flow-card-footer">詳細説明はWEB会議に任せる。電話で長く説明しない</div>
+  </div>
+
+  <div class="flow-card card-purple">
+    <div class="flow-card-header">
+      <span class="tag tag-purple">パターン E</span>
+      <div class="trigger">「費用はいくらですか？」</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ STEP1：まず仕組みを伝える</div>
+      <div class="reply">
+        月額制で、<strong>成果報酬や仲介手数料は一切かかりません</strong>。受注できた案件の金額に関わらず、追加費用はゼロです。
+      </div>
+      <div style="margin-top:12px;">
+      <div class="reply-label">→ STEP2：金額を聞かれたら日割りで伝える</div>
+      <div class="reply">
+        月額<strong>18,000円</strong>ですが、月最大5件の案件にアクセスできますので、<strong>1件あたり3,600円で見込み客の獲得が可能</strong>です。1件受注いただければ十分元が取れる設計になっています。
+      </div>
+      </div>
+      <div style="margin-top:12px;">
+      <div class="reply-label">→ STEP3：アポへ誘導</div>
+      <div class="reply">
+        実際にどんな案件が来ているかをWEB会議でお見せできますので、<strong>30分だけお時間いただけますか？</strong>
+      </div>
+      </div>
+    </div>
+    <div class="flow-card-footer">「1件3,600円・追加費用ゼロ・1件受注で元が取れる」の3点セットで伝える。広告費と比べて割安なことも刺さりやすい</div>
+  </div>
+
+  <div class="flow-card card-blue">
+    <div class="flow-card-header">
+      <span class="tag tag-blue">パターン F</span>
+      <div class="trigger">「うちの業種とは違う」<br>「印刷じゃなく制作です」など</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        そうなんですね。実は弊社には<strong>〇〇関連の案件も届いています</strong>が、そちらはいかがでしょうか？
+        <br><small style="color:var(--text-muted);">※業種を広げて打診する</small>
+      </div>
+    </div>
+    <div class="flow-card-footer">即撤退せず、関連業種の案件があるか確認してから終わる</div>
+  </div>
+
+  <div class="flow-card card-red">
+    <div class="flow-card-header">
+      <span class="tag tag-red">パターン G</span>
+      <div class="trigger">「代表・上司に確認が必要」<br>「一人では決められない」</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        もちろんです。<strong>その場でのご判断は一切不要</strong>ですので、まず情報だけ一緒にご覧いただくだけで大丈夫です。30分お時間いただけますか？
+      </div>
+    </div>
+    <div class="flow-card-footer">「判断しなくていい」という一言でハードルを下げる</div>
+  </div>
+
+  <div class="flow-card card-green">
+    <div class="flow-card-header">
+      <span class="tag tag-green">パターン H</span>
+      <div class="trigger">「大丈夫です」「結構です」<br>（YES か NO か曖昧な返答）</div>
+    </div>
+    <div class="flow-card-body">
+      <div class="reply-label">→ この言葉を返す</div>
+      <div class="reply">
+        ありがとうございます。ちなみに今、新規のお客様は<strong>どのような方法で獲得されていますか？</strong><br>
+        <small style="color:var(--text-muted);">※答えてもらったら→「なるほど、それを補完できる形でお役に立てると思います。30分だけお話しできますか？」</small>
+      </div>
+    </div>
+    <div class="flow-card-footer">YESと決めつけず、一言質問して会話を続ける。相手が話すほど興味が生まれやすい</div>
+  </div>
+
+</div>
+
+<!-- クロージング -->
+<div class="section-title"><span class="num">03</span><h2>アポ確定〜クロージング完了フロー</h2></div>
+<div class="closing-flow">
+
+  <!-- STEP1 日程確認 -->
+  <div class="closing-step">
+    <div class="closing-step-left">
+      <div class="closing-step-num num-blue">1</div>
+      <div class="closing-step-line"></div>
+    </div>
+    <div class="closing-step-body">
+      <div class="closing-step-title">日程を確認する</div>
+      <div class="closing-box">
+        ありがとうございます。では<strong>○○日までの間</strong>で、お時間いただけるお日にちはございますか？
+        <div class="note">直近1〜2週間の範囲で候補日を提示すると決まりやすい。「来週はいかがでしょうか」など具体的に誘導する。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP2 情報確認 -->
+  <div class="closing-step">
+    <div class="closing-step-left">
+      <div class="closing-step-num num-green">2</div>
+      <div class="closing-step-line"></div>
+    </div>
+    <div class="closing-step-body">
+      <div class="closing-step-title">担当者情報を確認する</div>
+      <div class="closing-box">
+        ありがとうございます。ZOOMのURLをお送りしますので、<strong>お名前・会社名・メールアドレス</strong>をお教えいただけますか？
+        <div class="note">復唱して確認する。メールアドレスは特に聞き間違いが起きやすいので必ずゆっくり確認。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP3 URL発行 -->
+  <div class="closing-step">
+    <div class="closing-step-left">
+      <div class="closing-step-num num-amber">3</div>
+      <div class="closing-step-line"></div>
+    </div>
+    <div class="closing-step-body">
+      <div class="closing-step-title">ZOOMのURL発行・送信</div>
+      <div class="closing-box">
+        ただいまシステムよりZOOMの調整完了メールをお送りさせていただきました。<strong>お手元に届きましたでしょうか？</strong>
+        <div class="closing-branch">
+          <div class="branch-card yes">
+            <div class="branch-label">✓ 届いた場合</div>
+            <p>ありがとうございます。それでは<strong>●月●日●時</strong>よりお会いできるのを楽しみにしております。引き続きよろしくお願いいたします。</p>
+          </div>
+          <div class="branch-card no">
+            <div class="branch-label">✗ 届いていない場合</div>
+            <p>失礼いたしました。<strong>迷惑メールフォルダ</strong>もご確認いただけますでしょうか。それでも届かない場合は改めてお送りいたします。</p>
+          </div>
+        </div>
+        <div class="note">予約URLはこちら → https://booking.receptionist.jp/biz-eigyou/30min</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP4 締め -->
+  <div class="closing-step">
+    <div class="closing-step-left">
+      <div class="closing-step-num num-purple">4</div>
+      <div class="closing-step-line"></div>
+    </div>
+    <div class="closing-step-body">
+      <div class="closing-step-title">通話を締める</div>
+      <div class="closing-box">
+        それでは<strong>●月●日●時</strong>よりお会いできるのを楽しみにしております。<br>
+        本日はお時間いただきありがとうございました。引き続きよろしくお願いいたします。
+        <div class="note">日時を必ずもう一度復唱して終わる。認識ズレによるすっぽかし防止になる。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP5 変更対応 -->
+  <div class="closing-step">
+    <div class="closing-step-left">
+      <div class="closing-step-num num-teal">5</div>
+      <div class="closing-step-line"></div>
+    </div>
+    <div class="closing-step-body">
+      <div class="closing-step-title">「日程変更したい」と言われたら</div>
+      <div class="closing-box">
+        もちろんでございます。お送りしたZOOMのメールからご変更いただくことが可能です。<strong>お時間前であればいつでもご変更いただけます</strong>のでご安心ください。
+        <div class="note">変更方法を案内した後、新しい日程が確定したら再度STEP1〜4を繰り返す。</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 鉄則 -->
+<div class="section-title"><span class="num">05</span><h2>テレアポ 3つの鉄則</h2></div>
+<div class="rules">
+  <div class="rule-item">
+    <div class="icon">📋</div>
+    <div class="rule-text">
+      <strong>情報は段階的に出す</strong>
+      冒頭：サービス名・何をする会社か。聞かれたら：月額制・成果報酬なし。金額・詳細・事例はWEB会議で。
+    </div>
+  </div>
+  <div class="rule-item">
+    <div class="icon">🔄</div>
+    <div class="rule-text">
+      <strong>一言だけ切り返す</strong>
+      断られたら即撤退せず、上のパターンを一言だけ返す。それでも断られたら撤退OK。
+    </div>
+  </div>
+  <div class="rule-item">
+    <div class="icon">🗣️</div>
+    <div class="rule-text">
+      <strong>社名をゆっくり・はっきり</strong>
+      冒頭の「ワンズマインド」は信頼の入口。聞き取れないと担当者につながる前に切られる。
+    </div>
+  </div>
+</div>
+
+<!-- NG・OK -->
+<div class="section-title"><span class="num">06</span><h2>言ってはいけない言葉 vs 言うべき言葉</h2></div>
+<div class="never-grid">
+  <div class="never-card bad">
+    <div class="label">❌ 避けるべき言葉</div>
+    <ul>
+      <li>「ビジネスマッチングサイトです」（伝わらない）</li>
+      <li>「案件をご紹介します」（直接問い合わせと誤解される）</li>
+      <li>「月額1万8千円で〜」（電話中に言わない）</li>
+      <li>「承知しました、失礼します」（一言も切り返さず終了）</li>
+      <li>「使う使わないはお話を聞いてから〜」（長すぎる）</li>
+    </ul>
+  </div>
+  <div class="never-card good">
+    <div class="label">✅ 使うべき言葉</div>
+    <ul>
+      <li>「依頼企業様をご紹介できるサービスです」</li>
+      <li>「案件の情報だけ見ていただくだけで大丈夫です」</li>
+      <li>「30分だけお時間いただけますか？」</li>
+      <li>「その場での判断は一切不要です」</li>
+      <li>「比較のつもりで一度ご覧いただけませんか？」</li>
+    </ul>
+  </div>
+</div>
+
+<div class="footer">比較ビズ テレアポ フローチャート — 株式会社ワンズマインド</div>
+
+</body>
+</html>
